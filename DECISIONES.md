@@ -1,5 +1,5 @@
 # Registro de decisiones — DS-FS-20261118-hlpi
-Inicio: __:__ · Fin de la Parte 1: 21:00 · Fin: __:__
+Inicio: 20:16 · Fin de la Parte 1: 21:00
 
 ## Supuestos
 | # | Supuesto | Por qué lo asumí | Qué cambiaría si es falso |

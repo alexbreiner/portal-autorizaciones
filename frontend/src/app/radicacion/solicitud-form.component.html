@@ -1,0 +1,74 @@
+<form [formGroup]="form" (ngSubmit)="enviarSolicitud()" novalidate autocomplete="off" aria-labelledby="solicitud-titulo">
+  @if (recuperado()) {
+    <p class="aviso aviso-info" role="status">
+      Se recuperó la solicitud en curso. Por seguridad, el diagnóstico y las observaciones no se guardan en este equipo:
+      vuelva a digitarlos.
+    </p>
+  }
+
+  @if (intentoEnviar() && camposConError() > 0) {
+    <p class="aviso aviso-error" role="alert">Revise {{ camposConError() }} campo(s) marcados abajo.</p>
+  }
+
+  <p class="ayuda">Todos los campos son obligatorios, excepto las observaciones.</p>
+
+  <div class="campo">
+    <label for="cups">Servicio (CUPS)</label>
+    <select id="cups" formControlName="cups" required [attr.aria-invalid]="!!error('cups')" [attr.aria-describedby]="describir('cups')">
+      <option value="">Seleccione un servicio</option>
+      @for (s of catalogo; track s.cups) {
+        <option [value]="s.cups">{{ s.cups }} · {{ s.descripcion }}{{ s.tipo === 'URGENCIA' ? ' (urgencias)' : '' }}</option>
+      }
+    </select>
+    @if (error('cups'); as mensaje) {
+      <p id="cups-error" class="error-campo">{{ mensaje }}</p>
+    }
+  </div>
+
+  <div class="campo">
+    <label for="codigo_diagnostico">Diagnóstico (CIE-10)</label>
+    <input id="codigo_diagnostico" type="text" formControlName="codigo_diagnostico" required maxlength="6"
+      spellcheck="false" autocapitalize="characters" autocomplete="off" (input)="diagnosticoEnMayusculas()"
+      [attr.aria-invalid]="!!error('codigo_diagnostico')" [attr.aria-describedby]="describir('codigo_diagnostico', 'diagnostico-ayuda')" />
+    <p id="diagnostico-ayuda" class="ayuda">Ejemplo: K80.2. Dato clínico: no se guarda en este equipo.</p>
+    @if (error('codigo_diagnostico'); as mensaje) {
+      <p id="codigo_diagnostico-error" class="error-campo">{{ mensaje }}</p>
+    }
+  </div>
+
+  <div class="campo">
+    <label for="fecha_programada">Fecha programada</label>
+    <input id="fecha_programada" type="date" formControlName="fecha_programada" required [min]="hoy" [max]="fechaMaxima"
+      [attr.aria-invalid]="!!error('fecha_programada')" [attr.aria-describedby]="describir('fecha_programada', 'fecha-ayuda')" />
+    <p id="fecha-ayuda" class="ayuda">Desde hoy y hasta 180 días después.</p>
+    @if (error('fecha_programada'); as mensaje) {
+      <p id="fecha_programada-error" class="error-campo">{{ mensaje }}</p>
+    }
+  </div>
+
+  <div class="campo">
+    <label for="valor_estimado">Valor estimado (pesos)</label>
+    <input id="valor_estimado" type="number" inputmode="numeric" min="1" max="500000000" step="1" formControlName="valor_estimado" required
+      [attr.aria-invalid]="!!error('valor_estimado')" [attr.aria-describedby]="describir('valor_estimado', 'valor-ayuda')" />
+    <p id="valor-ayuda" class="ayuda">Número entero, sin puntos ni decimales.</p>
+    @if (error('valor_estimado'); as mensaje) {
+      <p id="valor_estimado-error" class="error-campo">{{ mensaje }}</p>
+    }
+  </div>
+
+  <div class="campo">
+    <label for="observaciones">Observaciones (opcional)</label>
+    <textarea id="observaciones" formControlName="observaciones" rows="3" [attr.maxlength]="maxObservaciones"
+      [attr.aria-invalid]="!!error('observaciones')" [attr.aria-describedby]="describir('observaciones', 'observaciones-ayuda')"></textarea>
+    <p id="observaciones-ayuda" class="ayuda">
+      {{ form.controls.observaciones.value.length }} de {{ maxObservaciones }} caracteres. No se guardan en este equipo.
+    </p>
+    @if (error('observaciones'); as mensaje) {
+      <p id="observaciones-error" class="error-campo">{{ mensaje }}</p>
+    }
+  </div>
+
+  <button type="submit" class="boton-primario" [disabled]="enviando()" [attr.aria-busy]="enviando()">
+    {{ enviando() ? 'Radicando…' : 'Radicar solicitud' }}
+  </button>
+</form>

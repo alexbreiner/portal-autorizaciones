@@ -18,7 +18,7 @@ Para quien va a agregar una regla del plan o un campo a la solicitud. Léela com
 
 ## 2. Mapa: qué archivo cambiar según el caso
 
-| Quiero… | Servidor (`backend/src/main/...`) | Cliente (`frontend/src/app/radicacion/`) | Pruebas |
+| Quiero… | Servidor (`backend/src/main/...`) | Cliente (`frontend/src/app/`: `core/` compartido, `features/radicacion/` pantalla) | Pruebas |
 |---|---|---|---|
 | Agregar o cambiar una **regla del plan** | `autorizacion/ReglasElegibilidad.java` | Normalmente nada (el cliente muestra `estado` y `motivo`) | Fila nueva en `ReglasElegibilidadTest` + caso en `AutorizacionApiTest` |
 | Cambiar un **límite o formato de entrada** o el **catálogo** | `contrato/reglas-solicitud.json` (ambas capas lo leen) | Nada más | `ValidadorSolicitudTest` y `reglas-solicitud.spec.ts` con el nuevo borde |
@@ -63,9 +63,9 @@ Arguments.of("fraude, urgencia: también va a auditoría", SUSPENDIDO_POR_FRAUDE
 
 La prueba parametrizada ya comprueba que un estado distinto de APROBADA tenga motivo y no tenga vigencia.
 
-**Paso 5. Cliente**: en `modelos.ts` agrega el valor a `EstadoAfiliado`; en `afiliado-ficha.component.ts` agrega la
+**Paso 5. Cliente**: en `core/api/modelos.ts` agrega el valor a `EstadoAfiliado`; en `features/radicacion/components/afiliado-ficha/afiliado-ficha.component.ts` agrega la
 etiqueta en `ETIQUETAS` y un texto en `advertencia()`. TypeScript estricto te marcará el `ETIQUETAS` incompleto,
-así que no se te puede olvidar. Agrega en `styles.css` la clase `.insignia-SUSPENDIDO_POR_FRAUDE`.
+así que no se te puede olvidar. Agrega en `src/styles.css` la clase `.insignia-SUSPENDIDO_POR_FRAUDE`.
 
 **Paso 6. Verifica**: `./test.sh` desde la raíz. Después, a mano: arranca la app y comprueba que la ficha y el
 resultado se ven bien con el teclado (Tab) y que axe sigue en verde.

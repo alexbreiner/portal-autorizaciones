@@ -147,9 +147,9 @@ Inicio: 20:16 · Fin de la Parte 1: 21:00
 - **Tema:** diseño
 - **Contexto:** una pantalla con búsqueda, ficha, formulario e historial.
 - **Alternativas consideradas:** NgRx (demasiado para una pantalla); un componente único (difícil de probar y de mantener); un contenedor dueño del estado con signals y componentes de presentación con `input()`/`output()`.
-- **Decisión:** `RadicacionPageComponent` (estado y API) + `AfiliadoFicha`, `AutorizacionesLista` (presentación, OnPush) + `SolicitudForm` (formulario con su validación y borrador). Sin router (una sola pantalla) y sin `@angular/animations` (no se usan).
+- **Decisión:** `RadicacionPageComponent` (estado y API) + `AfiliadoFicha`, `AutorizacionesLista` (presentación, OnPush) + `SolicitudForm` (formulario con su validación y borrador). Sin router (una sola pantalla) y sin `@angular/animations` (no se usan). Carpetas por rol: `core/` (contrato tipado, acceso a la API y reglas de validación, compartidos y sin pantallas) y `features/radicacion/` (`radicacion-page/` contenedor, `components/` presentación, `services/` estado local). Una pantalla nueva es otra carpeta en `features/` que reutiliza `core/`. Es el equivalente en Angular al MVC del backend: el servicio de API y los modelos son el modelo, el contenedor coordina como controlador y los componentes de presentación son la vista.
 - **Por qué:** estado local y explícito, cambios de detección acotados y cada pieza se prueba por separado.
-- **Dónde se ve:** `frontend/src/app/radicacion/`.
+- **Dónde se ve:** `frontend/src/app/core/` y `frontend/src/app/features/radicacion/`.
 
 ### D-16 Conservar lo digitado sin violar la política de datos
 - **Tema:** seguridad

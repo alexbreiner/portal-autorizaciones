@@ -107,17 +107,30 @@ npm start                                           # ng serve con proxy.conf.js
 npx ng test --watch=false --browsers=ChromeHeadless # pruebas + axe
 ```
 
-Estructura (`src/app/radicacion/`):
+Estructura (`src/app/`): `core/` tiene lo compartido sin pantallas; `features/` tiene una carpeta por pantalla,
+con el contenedor, sus componentes de presentación y sus servicios.
 
-| Archivo | Rol |
-|---|---|
-| `radicacion-page.component.*` | Contenedor: estado de búsqueda, historial paginado y envío |
-| `afiliado-ficha.component.ts` | Presentación: nombre, documento enmascarado, plan y estado |
-| `autorizaciones-lista.component.ts` | Presentación: tabla paginada con "Ver más" (cursor) |
-| `solicitud-form.component.*` | Formulario accesible con validación y conservación de lo digitado |
-| `reglas-solicitud.ts` | Validadores construidos desde `contrato/reglas-solicitud.json` (mismos mensajes que el servidor) |
-| `borrador-solicitud.service.ts` | Borrador: en sessionStorage solo campos no sensibles y la clave de idempotencia |
-| `autorizaciones-api.service.ts` | Acceso a la API (timeout de 15 s, cabecera `Idempotency-Key`) |
+```
+src/app/
+├── core/
+│   ├── api/                    modelos.ts · autorizaciones-api.service.ts
+│   └── validacion/             reglas-solicitud.ts (+ spec)
+└── features/radicacion/
+    ├── radicacion-page/        contenedor (+ spec)
+    ├── components/             afiliado-ficha/ · autorizaciones-lista/ · solicitud-form/
+    └── services/               borrador-solicitud.service.ts (+ spec)
+```
+
+| Archivo | Capa | Rol |
+|---|---|---|
+| `core/api/modelos.ts` | Contrato | Tipos del JSON de la API |
+| `core/api/autorizaciones-api.service.ts` | Acceso a datos | Llamadas HTTP (timeout de 15 s, cabecera `Idempotency-Key`) |
+| `core/validacion/reglas-solicitud.ts` | Reglas | Validadores construidos desde `contrato/reglas-solicitud.json` (mismos mensajes que el servidor) |
+| `features/radicacion/radicacion-page/` | Contenedor | Estado de búsqueda, historial paginado y envío; habla con la API |
+| `features/radicacion/components/afiliado-ficha/` | Presentación | Nombre, documento enmascarado, plan y estado |
+| `features/radicacion/components/autorizaciones-lista/` | Presentación | Tabla paginada con "Ver más" (cursor) |
+| `features/radicacion/components/solicitud-form/` | Presentación + formulario | Validación accesible y conservación de lo digitado |
+| `features/radicacion/services/borrador-solicitud.service.ts` | Estado local | En sessionStorage solo campos no sensibles y la clave de idempotencia |
 
 ## Autenticación (no incluida)
 

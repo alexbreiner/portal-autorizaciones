@@ -87,7 +87,7 @@ sensibles. Antes de agregar el campo a `CamposSeguros`, pregúntate:
 
 - [ ] La regla está en `ReglasElegibilidad` y respeta el orden; el comentario del orden está actualizado.
 - [ ] Prueba de tabla con el caso nuevo **y sus bordes** (por ejemplo, día 89/90, tope exacto, tope + 1).
-- [ ] Migración nueva (`V{n+1}__...`), sin editar las anteriores; corre desde cero con `./mvnw test`.
+- [ ] Migración nueva (`V{n+1}__...`), sin editar las anteriores; corre desde cero con `./gradlew test`.
 - [ ] Límites o catálogo cambiados en `contrato/reglas-solicitud.json`, no en código duplicado.
 - [ ] Mensajes de error iguales en servidor y cliente.
 - [ ] Ningún log, `toString()`, mensaje de error ni almacenamiento del navegador contiene diagnóstico o documento.

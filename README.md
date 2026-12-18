@@ -4,14 +4,14 @@ Radicación de autorizaciones de servicios de salud para Salud Andina: API Sprin
 
 | Carpeta | Contenido |
 |---|---|
-| `backend/` | API REST (Java 17, Spring Boot 3.5, JPA, Flyway, H2 en modo PostgreSQL) |
+| `backend/` | API REST (Java 17, Spring Boot 3.5, Gradle, JPA, Flyway, H2 en modo PostgreSQL) |
 | `frontend/` | Pantalla de radicación (Angular 18, standalone, Reactive Forms) |
 | `contrato/reglas-solicitud.json` | Reglas de entrada y catálogo CUPS **compartidos** por servidor y cliente |
 | `DECISIONES.md`, `INCIDENTE.md`, `RIESGOS.md`, `GUIA-EXTENSION.md` | Documentación de la prueba |
 
 ## Requisitos
 
-- JDK 17 (`JAVA_HOME` apuntando a él). Maven no hace falta: se usa el wrapper `mvnw`.
+- JDK 17 (`JAVA_HOME` apuntando a él). Gradle no hace falta: se usa el wrapper `gradlew`.
 - Node 20+ y npm (probado con Node 22). Chrome instalado para las pruebas del cliente.
 
 ## Probar todo con un solo comando
@@ -21,14 +21,14 @@ Radicación de autorizaciones de servicios de salud para Salud Andina: API Sprin
 .\test.ps1         # PowerShell
 ```
 
-Corre las pruebas del servidor (`mvnw test`: reglas, validación, integración de endpoints y medición de
+Corre las pruebas del servidor (`gradlew test`: reglas, validación, integración de endpoints y medición de
 rendimiento) y las del cliente (`ng test` en Chrome headless: validadores, borrador, pantalla y revisión axe).
 
 ## Ejecutar la aplicación
 
 ```bash
 # Terminal 1
-cd backend && ./mvnw spring-boot:run            # http://localhost:8080
+cd backend && ./gradlew bootRun                 # http://localhost:8080
 # Terminal 2
 cd frontend && npm ci && npm start              # http://localhost:4200 (proxy hacia :8080)
 ```
@@ -40,9 +40,12 @@ Abre http://localhost:4200 y busca `AF-88412` (5.000 autorizaciones), `AF-30122`
 
 ```bash
 cd backend
-./mvnw spring-boot:run        # Windows: mvnw.cmd spring-boot:run   -> http://localhost:8080
-./mvnw test                   # pruebas unitarias, de integración y de rendimiento
+./gradlew bootRun             # Windows: gradlew.bat bootRun   -> http://localhost:8080
+./gradlew test                # pruebas unitarias, de integración y de rendimiento
 ```
+
+En IntelliJ IDEA: abrir la carpeta `backend/` como proyecto Gradle (JDK 17). Con la opción por defecto
+*Build and run using: Gradle*, el JSON compartido de `contrato/` se copia al classpath igual que en consola.
 
 La base es H2 en memoria: se crea en cada arranque con las migraciones de `src/main/resources/db/migration`
 (esquema + 5 afiliados de ejemplo) y `db/carga-local` (AF-88412 con 5.000 autorizaciones para medir el peor caso).

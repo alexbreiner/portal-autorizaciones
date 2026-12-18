@@ -17,14 +17,14 @@ Inicio: 20:16 · Fin de la Parte 1: 21:00
 
 ## Decisiones
 
-### D-01 Spring Boot 3.5 + Java 17 (no Boot 4)
+### D-01 Spring Boot 3.5 + Java 17 (no Boot 4) con Gradle
 - **Tema:** stack
-- **Contexto:** el enunciado pide Spring Boot; el equipo tiene JDK 17 y Boot 3.5 en la caché de Maven. start.spring.io solo ofrece Boot 4.x.
-- **Alternativas consideradas:** Boot 4.0 (lo más nuevo, pero trae Jackson 3 y cambios en pruebas: riesgo de perder tiempo en una prueba de 120 min); Boot 3.5 (estable, API conocida, soportado).
-- **Decisión:** Boot 3.5.16, Java 17, wrapper de Maven (no hay que instalar Maven).
+- **Contexto:** el enunciado pide Spring Boot; el equipo tiene JDK 17. start.spring.io solo ofrece Boot 4.x. Hay que elegir también la herramienta de construcción.
+- **Alternativas consideradas:** Boot 4.0 (lo más nuevo, pero trae Jackson 3 y cambios en pruebas: riesgo de perder tiempo en una prueba de 120 min); Boot 3.5 (estable, API conocida, soportado). Construcción: Maven (declarativo y conocido, pero el recurso fuera del módulo no funcionaba en el IDE) frente a Gradle (más flexible para copiar recursos compartidos y ejecuciones incrementales).
+- **Decisión:** Boot 3.5.16, Java 17 (toolchain), **Gradle 9.9 con wrapper** (no hay que instalar Gradle). El corte empezó con Maven y se migró a Gradle: IntelliJ no copiaba el recurso compartido `../contrato` al compilar con su builder, mientras que con Gradle la tarea `processResources` lo copia igual en consola y en el IDE (que delega en Gradle).
 - **Por qué:** menor riesgo con el tiempo disponible; nada del problema necesita Boot 4.
 - **Consecuencias y trade-offs:** habrá que migrar a Boot 4 más adelante (deuda baja).
-- **Dónde se ve:** `backend/pom.xml`.
+- **Dónde se ve:** `backend/build.gradle`, `backend/gradlew`.
 
 ### D-02 Arquitectura por capas organizada por funcionalidad
 - **Tema:** arquitectura
@@ -98,7 +98,7 @@ Inicio: 20:16 · Fin de la Parte 1: 21:00
 - **Tema:** patrón
 - **Contexto:** «validación coherente en cliente y servidor».
 - **Alternativas consideradas:** duplicar las reglas a mano en Java y TypeScript (se desalinean); generar el cliente desde OpenAPI (los patrones sí, pero el catálogo y los mensajes no, y montarlo toma más tiempo); un JSON con patrón CIE-10, límites y catálogo que ambos leen.
-- **Decisión:** `contrato/reglas-solicitud.json`. Maven lo empaqueta como recurso y Angular lo importa (`resolveJsonModule`). El validador del servidor es una clase propia (no Bean Validation) para poder leer los límites del JSON y devolver todos los errores a la vez.
+- **Decisión:** `contrato/reglas-solicitud.json`. Gradle lo copia al classpath (`processResources`) y Angular lo importa (`resolveJsonModule`). El validador del servidor es una clase propia (no Bean Validation) para poder leer los límites del JSON y devolver todos los errores a la vez.
 - **Por qué:** una sola fuente de verdad, incluido el catálogo CUPS, que además se necesita en el `<select>` sin agregar un endpoint.
 - **Consecuencias y trade-offs:** los mensajes siguen escritos en ambas capas (iguales, pero duplicados); las anotaciones de Bean Validation no sirven aquí. Cambiar el catálogo exige volver a desplegar ambas capas.
 - **Dónde se ve:** `contrato/`, `ReglasSolicitud.java`, `ValidadorSolicitud.java`, `reglas-solicitud.ts`.

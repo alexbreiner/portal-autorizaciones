@@ -2,7 +2,7 @@
 $ErrorActionPreference = 'Stop'
 Set-Location $PSScriptRoot
 Write-Host '== Backend: unitarias, integracion y rendimiento =='
-Push-Location backend; .\mvnw.cmd -B test; if ($LASTEXITCODE -ne 0) { Pop-Location; exit $LASTEXITCODE }; Pop-Location
+Push-Location backend; .\gradlew.bat test --console=plain; if ($LASTEXITCODE -ne 0) { Pop-Location; exit $LASTEXITCODE }; Pop-Location
 Write-Host '== Frontend: componentes, validacion, almacenamiento y accesibilidad (axe) =='
 Push-Location frontend
 if (-not (Test-Path node_modules)) { npm ci --no-audit --no-fund }; if ($LASTEXITCODE -ne 0) { Pop-Location; exit $LASTEXITCODE }

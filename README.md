@@ -14,6 +14,28 @@ Radicación de autorizaciones de servicios de salud para Salud Andina: API Sprin
 - JDK 17 (`JAVA_HOME` apuntando a él). Maven no hace falta: se usa el wrapper `mvnw`.
 - Node 20+ y npm (probado con Node 22). Chrome instalado para las pruebas del cliente.
 
+## Probar todo con un solo comando
+
+```bash
+./test.sh          # Git Bash / Linux / macOS
+.\test.ps1         # PowerShell
+```
+
+Corre las pruebas del servidor (`mvnw test`: reglas, validación, integración de endpoints y medición de
+rendimiento) y las del cliente (`ng test` en Chrome headless: validadores, borrador, pantalla y revisión axe).
+
+## Ejecutar la aplicación
+
+```bash
+# Terminal 1
+cd backend && ./mvnw spring-boot:run            # http://localhost:8080
+# Terminal 2
+cd frontend && npm ci && npm start              # http://localhost:4200 (proxy hacia :8080)
+```
+
+Abre http://localhost:4200 y busca `AF-88412` (5.000 autorizaciones), `AF-30122` (en mora: prueba la urgencia
+`890701`), `AF-20517` (en carencia) o `AF-40211` (retirado).
+
 ## Backend
 
 ```bash
@@ -72,3 +94,29 @@ RENDIMIENTO POST 20 concurrentes: p95=96 ms, muestras=400
 ```
 
 Metas del enunciado: GET p95 < 300 ms y < 100 KB; POST p95 < 200 ms con 20 concurrentes. La prueba falla si no se cumplen.
+
+## Frontend
+
+```bash
+cd frontend
+npm ci
+npm start                                           # ng serve con proxy.conf.json hacia el backend
+npx ng test --watch=false --browsers=ChromeHeadless # pruebas + axe
+```
+
+Estructura (`src/app/radicacion/`):
+
+| Archivo | Rol |
+|---|---|
+| `radicacion-page.component.*` | Contenedor: estado de búsqueda, historial paginado y envío |
+| `afiliado-ficha.component.ts` | Presentación: nombre, documento enmascarado, plan y estado |
+| `autorizaciones-lista.component.ts` | Presentación: tabla paginada con "Ver más" (cursor) |
+| `solicitud-form.component.*` | Formulario accesible con validación y conservación de lo digitado |
+| `reglas-solicitud.ts` | Validadores construidos desde `contrato/reglas-solicitud.json` (mismos mensajes que el servidor) |
+| `borrador-solicitud.service.ts` | Borrador: en sessionStorage solo campos no sensibles y la clave de idempotencia |
+| `autorizaciones-api.service.ts` | Acceso a la API (timeout de 15 s, cabecera `Idempotency-Key`) |
+
+## Autenticación (no incluida)
+
+El corte asume una auxiliar ya autenticada. Ver `DECISIONES.md` (D-17) para la integración propuesta con
+OpenID Connect + PKCE y el servidor como resource server JWT.

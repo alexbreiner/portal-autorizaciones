@@ -1,0 +1,55 @@
+plugins {
+    id 'java'
+    id 'org.springframework.boot' version '3.5.16'
+    id 'io.spring.dependency-management' version '1.1.7'
+}
+
+group = 'co.saludandina'
+version = '0.1.0'
+description = 'API de radicación de autorizaciones - Salud Andina'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(17)
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    implementation 'org.springframework.boot:spring-boot-starter-web'
+    implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+    implementation 'org.flywaydb:flyway-core'
+    runtimeOnly 'com.h2database:h2'
+
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+// Reglas de entrada compartidas con el cliente Angular: una sola fuente de verdad (ver DECISIONES.md D-10).
+processResources {
+    from('../contrato') {
+        include 'reglas-solicitud.json'
+        into 'contrato'
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
+    testLogging {
+        events 'passed', 'skipped', 'failed'
+        exceptionFormat 'full'
+    }
+    // Muestra en consola solo las líneas de la medición de rendimiento (RendimientoTest), no todo el log de Spring.
+    onOutput { descriptor, event ->
+        if (event.message.contains('RENDIMIENTO')) {
+            logger.lifecycle(event.message.trim())
+        }
+    }
+}

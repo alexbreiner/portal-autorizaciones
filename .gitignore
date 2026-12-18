@@ -2,8 +2,9 @@
 enunciado-*.md
 guia-evaluador.md
 
-# Java / Maven
-backend/target/
+# Java / Gradle
+backend/build/
+backend/.gradle/
 *.class
 *.log
 

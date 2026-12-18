@@ -1,0 +1,21 @@
+# Material de la prueba (no forma parte de la entrega)
+enunciado-*.md
+guia-evaluador.md
+
+# Java / Maven
+backend/target/
+*.class
+*.log
+
+# Node / Angular
+node_modules/
+frontend/dist/
+frontend/.angular/
+frontend/coverage/
+
+# IDE / SO
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db

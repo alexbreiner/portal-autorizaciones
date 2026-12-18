@@ -1,0 +1,57 @@
+<a class="saltar" href="#contenido">Saltar al contenido</a>
+<header class="encabezado">
+  <p class="marca">Salud Andina</p>
+</header>
+
+<main id="contenido" class="contenedor" tabindex="-1">
+  <h1>Radicación de autorizaciones</h1>
+
+  <section class="tarjeta" aria-labelledby="buscar-titulo">
+    <h2 id="buscar-titulo">Buscar afiliado</h2>
+    <form class="busqueda" role="search" [formGroup]="formBusqueda" (ngSubmit)="buscar()" novalidate autocomplete="off">
+      <div class="campo">
+        <label for="afiliado">Identificador del afiliado</label>
+        <input id="afiliado" type="text" formControlName="afiliado" placeholder="AF-10233" spellcheck="false"
+          [attr.aria-invalid]="!!errorBusqueda()" [attr.aria-describedby]="errorBusqueda() ? 'busqueda-error' : null" />
+      </div>
+      <button type="submit" class="boton-primario" [disabled]="buscando()">{{ buscando() ? 'Buscando…' : 'Buscar' }}</button>
+    </form>
+    @if (errorBusqueda(); as mensaje) {
+      <p id="busqueda-error" class="aviso aviso-error" role="alert">{{ mensaje }}</p>
+    }
+  </section>
+
+  <div aria-live="polite" class="solo-lectores">{{ buscando() ? 'Buscando afiliado…' : '' }}</div>
+
+  @if (historial(); as h) {
+    <app-afiliado-ficha [afiliado]="h.afiliado" />
+
+    <section class="tarjeta" aria-labelledby="solicitud-titulo">
+      <h2 id="solicitud-titulo">Nueva solicitud</h2>
+      <app-solicitud-form [afiliadoId]="h.afiliado.id" [enviando]="enviando()" [erroresServidor]="erroresServidor()" (enviar)="radicar($event)" />
+
+      @if (errorEnvio(); as mensaje) {
+        <p class="aviso aviso-error" role="alert">{{ mensaje }}</p>
+      }
+    </section>
+
+    <div #resultadoRegion tabindex="-1" role="status" aria-live="polite" class="resultado-region">
+      @if (resultado(); as r) {
+        <section class="tarjeta" [class]="'tarjeta resultado resultado-' + r.estado" aria-labelledby="resultado-titulo">
+          <h2 id="resultado-titulo">Solicitud {{ r.id }}: {{ etiquetaEstado[r.estado] }}</h2>
+          @if (r.motivo) {
+            <p><strong>Motivo:</strong> {{ r.motivo }}</p>
+          }
+          @if (r.vigente_hasta) {
+            <p>Vigente hasta el {{ fechaLegible(r.vigente_hasta) }}.</p>
+          }
+        </section>
+      }
+    </div>
+
+    <app-autorizaciones-lista [autorizaciones]="h.autorizaciones" [hayMas]="!!h.siguiente_cursor" [cargando]="cargandoMas()" (cargarMas)="cargarMas()" />
+    @if (errorLista(); as mensaje) {
+      <p class="aviso aviso-error" role="alert">{{ mensaje }}</p>
+    }
+  }
+</main>

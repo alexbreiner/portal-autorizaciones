@@ -1,1 +1,79 @@
-/* You can add global styles to this file, and also import other style files */
+/* Paleta con contraste AA (≥ 4.5:1 en texto) sobre blanco. Objetivos táctiles ≥ 44 px. */
+:root {
+  --texto: #1b1f24;
+  --texto-suave: #4a5260;
+  --borde: #6b7280;
+  --fondo: #f4f6f8;
+  --primario: #0b4f8a;
+  --primario-hover: #083b68;
+  --foco: #c2410c;
+  --error: #b42318;
+  --exito: #166534;
+  --advertencia: #8a4b00;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  color: var(--texto);
+  background: var(--fondo);
+  line-height: 1.5;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+h1 { font-size: 1.6rem; margin: 1rem 0; }
+h2 { font-size: 1.2rem; margin: 0 0 .75rem; }
+
+.encabezado { background: var(--primario); color: #fff; padding: .5rem 1rem; }
+.marca { margin: 0; font-weight: 700; }
+.contenedor { max-width: 960px; margin: 0 auto; padding: 0 1rem 2rem; }
+.contenedor:focus { outline: none; }
+.tarjeta { background: #fff; border: 1px solid #d0d5dd; border-radius: 8px; padding: 1rem 1.25rem; margin-bottom: 1rem; }
+
+.saltar { position: absolute; left: -999px; top: 0; background: #fff; padding: .5rem 1rem; z-index: 10; }
+.saltar:focus { left: 1rem; }
+.solo-lectores { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.campo { display: flex; flex-direction: column; gap: .25rem; margin-bottom: 1rem; }
+label { font-weight: 600; }
+input, select, textarea {
+  font: inherit; color: var(--texto); background: #fff;
+  border: 1px solid var(--borde); border-radius: 6px; padding: .55rem .7rem; min-height: 44px; max-width: 32rem; width: 100%;
+}
+[aria-invalid='true'] { border: 2px solid var(--error); }
+.ayuda { margin: 0; font-size: .9rem; color: var(--texto-suave); }
+.error-campo { margin: 0; color: var(--error); font-weight: 600; }
+
+button { font: inherit; min-height: 44px; min-width: 44px; padding: .55rem 1.2rem; border-radius: 6px; cursor: pointer; }
+button:disabled { cursor: not-allowed; opacity: .75; }
+.boton-primario { background: var(--primario); color: #fff; border: 2px solid var(--primario); font-weight: 600; }
+.boton-primario:hover:not(:disabled) { background: var(--primario-hover); }
+.boton-secundario { background: #fff; color: var(--primario); border: 2px solid var(--primario); font-weight: 600; }
+
+:focus-visible { outline: 3px solid var(--foco); outline-offset: 2px; }
+
+.busqueda { display: flex; flex-wrap: wrap; gap: .75rem; align-items: flex-end; }
+.busqueda .campo { margin-bottom: 0; flex: 1 1 16rem; }
+
+.aviso { padding: .75rem 1rem; border-radius: 6px; border-left: 5px solid; margin: .75rem 0; }
+.aviso-error { background: #fef3f2; border-color: var(--error); color: var(--error); }
+.aviso-advertencia { background: #fff7e6; border-color: var(--advertencia); color: var(--advertencia); }
+.aviso-info { background: #eff6ff; border-color: var(--primario); color: var(--primario); }
+
+.ficha { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: .5rem 1rem; margin: 0; }
+.ficha dt { font-size: .85rem; color: var(--texto-suave); }
+.ficha dd { margin: 0; font-weight: 600; }
+
+.insignia { display: inline-block; padding: .1rem .5rem; border-radius: 999px; font-size: .85rem; font-weight: 700; border: 1px solid; }
+.insignia-ACTIVO, .insignia-APROBADA { color: var(--exito); background: #ecfdf3; }
+.insignia-EN_MORA, .insignia-PENDIENTE_AUDITORIA { color: var(--advertencia); background: #fff7e6; }
+.insignia-RETIRADO, .insignia-RECHAZADA { color: var(--error); background: #fef3f2; }
+.motivo { display: block; font-size: .85rem; color: var(--texto-suave); margin-top: .25rem; }
+
+.resultado-region:focus { outline: none; }
+.resultado { border-left: 6px solid var(--primario); }
+.resultado-APROBADA { border-left-color: var(--exito); }
+.resultado-RECHAZADA { border-left-color: var(--error); }
+.resultado-PENDIENTE_AUDITORIA { border-left-color: var(--advertencia); }
+
+.tabla-contenedor { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: .95rem; }
+th, td { text-align: left; padding: .5rem; border-bottom: 1px solid #e4e7ec; vertical-align: top; }
+th { background: #f9fafb; }
+.pie-lista { color: var(--texto-suave); }

@@ -1,0 +1,26 @@
+# Registro de riesgos técnicos
+
+Escala: Probabilidad (P) y Impacto (I) en Baja / Media / Alta. Cada mitigación indica cómo se verifica.
+
+| # | Riesgo | P | I | Mitigación (hecha / pendiente) | Verificación |
+|---|---|---|---|---|---|
+| R-01 | **Regla de urgencias mal aplicada**: negar una atención inicial de urgencias por mora o carencia tiene impacto legal y en la salud del paciente. Un cambio futuro en el orden de las reglas podría romperla sin que nadie lo note | Media | **Alta** | Hecha: la regla es una función pura con el orden documentado (`ReglasElegibilidad`). La urgencia se evalúa antes que mora y carencia. Una urgencia sobre el tope se aprueba y se marca `auditoria_posterior` | Casos de tabla en `ReglasElegibilidadTest` (urgencia en mora, urgencia en carencia, urgencia sobre el tope) y prueba de integración AF-30122 + 890701 |
+| R-02 | **Fuga de datos clínicos en equipos compartidos** (diagnóstico o documento en almacenamiento del navegador, caché de disco, autocompletado o logs) | Media | **Alta** | Hecha: el GET no devuelve diagnóstico y el documento sale enmascarado; `Cache-Control: no-store`; `autocomplete="off"`; sessionStorage solo con campos no sensibles; `toString()` sin datos sensibles; logs solo con identificadores. Pendiente: CSP en el servidor web y cierre de sesión por inactividad | `nunca guarda el diagnóstico ni las observaciones...` (cliente); `losRegistrosNoContienenDiagnosticoNiDocumento` y `historialPaginado...SinDiagnostico` (servidor) |
+| R-03 | **Riesgo residual del borrador**: tras una recarga se conservan servicio, fecha y valor de un paciente en sessionStorage. En autoservicio, otra persona podría verlos si la pestaña queda abierta | Media | Media | Aceptado y acotado: no incluye datos clínicos ni documento; sessionStorage muere al cerrar la pestaña; se borra al radicar o al cambiar de paciente. Pendiente: botón «Terminar atención» y limpieza por inactividad | `BorradorSolicitudService` spec |
+| R-04 | **Duplicados por reintentos** (red inestable, doble clic, recarga en mitad del envío) | Alta | Alta | Hecha: `Idempotency-Key` + índice único; la clave sobrevive a la recarga; botón bloqueado durante el envío | Pruebas de idempotencia (servidor) y de reintento con la misma clave (cliente) |
+| R-05 | **Rendimiento con afiliados crónicos** (5.000+ autorizaciones, 15 años de retención) | Alta | Alta | Hecha: paginación por cursor sobre el índice compuesto y proyección de columnas | `RendimientoTest` (p95 9 ms, 4,2 KB con 5.000 filas). Pendiente: medir en PostgreSQL con volumen productivo (H2 es una aproximación) |
+| R-06 | **Cambio de contrato del GET** (ahora paginado, con `afiliado` + `autorizaciones` + `siguiente_cursor`) rompe a consumidores del portal actual u otros sistemas | Media | Media | Pendiente: inventariar consumidores; publicar como `/v2` o mantener el formato anterior con límite por un periodo de transición; documentarlo en el README | Prueba de contrato de consumidor por cada sistema identificado |
+| R-07 | **Reloj y zona horaria**: «hoy», carencia y vigencia calculados con la hora del servidor (UTC) correrían un día entre las 19:00 y las 24:00 de Bogotá | Media | Media | Hecha: `Clock` inyectado en America/Bogota en el servidor; `hoyEnBogota()` con `Intl` en el cliente; fechas `LocalDate` sin hora | `hoyEnBogota` spec (21:00 de Bogotá = día siguiente en UTC); pruebas con reloj fijo |
+| R-08 | **Validación divergente** entre cliente y servidor (el cliente deja pasar algo que el servidor rechaza, o al revés) | Media | Baja | Hecha: ambas capas leen `contrato/reglas-solicitud.json` y usan los mismos mensajes. El servidor sigue siendo la autoridad | Pruebas de validadores en ambas capas con los mismos bordes |
+| R-09 | **Sin autenticación ni autorización** en este corte: cualquiera con acceso a la red podría consultar historiales | Alta (si se despliega así) | **Alta** | Pendiente (fuera de alcance): OIDC + PKCE, JWT validado en la API, verificar que la IPS de la auxiliar pueda atender al afiliado, auditoría de accesos | Bloquear la salida a producción hasta tenerlo |
+| R-10 | **H2 en lugar de PostgreSQL**: diferencias de tipos, índices o planes de ejecución | Media | Media | Migraciones en SQL estándar y modo PostgreSQL. Pendiente: Testcontainers con PostgreSQL en CI | Correr la suite contra PostgreSQL |
+
+## Riesgos de las alternativas de diseño
+
+| Alternativa descartada | Riesgo que habría introducido |
+|---|---|
+| Restricción única por afiliado + cups | Niega la hemodiálisis repetida y otros servicios recurrentes (impacto en salud) |
+| Devolver todo el historial y virtualizar la lista en el cliente | La red y el servidor siguen moviendo 6 MB; el pool se satura; en sedes con conectividad inestable el GET no termina |
+| Paginación por offset | `OFFSET 4980` recorre y descarta filas: se degrada en las páginas profundas y salta o repite filas si llegan autorizaciones nuevas mientras se navega |
+| Borrador completo en localStorage | Viola la política: el diagnóstico quedaría en disco del equipo compartido y persistiría al cerrar el navegador |
+| Borrador en el servidor | Cumple la política y sobrevive a todo, pero agrega un endpoint y una entidad (fuera de alcance) y no funciona si la caída es justamente de red |

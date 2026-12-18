@@ -3,13 +3,13 @@ import { ChangeDetectionStrategy, Component, ElementRef, OnInit, inject, signal,
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Subscription, finalize } from 'rxjs';
 
-import { AfiliadoFichaComponent } from './afiliado-ficha.component';
-import { AutorizacionesApi } from './autorizaciones-api.service';
-import { AutorizacionesListaComponent } from './autorizaciones-lista.component';
-import { BorradorSolicitudService } from './borrador-solicitud.service';
-import { ErrorCampo, HistorialAfiliado, RespuestaRadicacion, SolicitudAutorizacion } from './modelos';
-import { fechaLegible } from './reglas-solicitud';
-import { SolicitudFormComponent } from './solicitud-form.component';
+import { AfiliadoFichaComponent } from '../components/afiliado-ficha/afiliado-ficha.component';
+import { AutorizacionesApi } from '../../../core/api/autorizaciones-api.service';
+import { AutorizacionesListaComponent } from '../components/autorizaciones-lista/autorizaciones-lista.component';
+import { BorradorSolicitudService } from '../services/borrador-solicitud.service';
+import { ErrorCampo, HistorialAfiliado, RespuestaRadicacion, SolicitudAutorizacion } from '../../../core/api/modelos';
+import { fechaLegible } from '../../../core/validacion/reglas-solicitud';
+import { SolicitudFormComponent } from '../components/solicitud-form/solicitud-form.component';
 
 /**
  * Contenedor de la pantalla de radicación: dueño del estado (búsqueda, historial, envío) y de la

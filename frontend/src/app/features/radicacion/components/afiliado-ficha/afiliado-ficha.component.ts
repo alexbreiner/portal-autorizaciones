@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 
-import { AfiliadoResumen } from './modelos';
+import { AfiliadoResumen } from '../../../../core/api/modelos';
 
 /** Presentación: datos mínimos del afiliado. El documento llega ya enmascarado desde la API. */
 @Component({

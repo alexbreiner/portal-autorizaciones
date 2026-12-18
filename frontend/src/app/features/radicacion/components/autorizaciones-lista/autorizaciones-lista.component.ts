@@ -1,8 +1,8 @@
 import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 
-import { ItemAutorizacion } from './modelos';
-import { fechaLegible } from './reglas-solicitud';
+import { ItemAutorizacion } from '../../../../core/api/modelos';
+import { fechaLegible } from '../../../../core/validacion/reglas-solicitud';
 
 /**
  * Presentación: historial paginado. Nunca se pide ni se pinta el historial completo

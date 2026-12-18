@@ -15,8 +15,8 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 
-import { BorradorSolicitudService } from './borrador-solicitud.service';
-import { ErrorCampo, SolicitudAutorizacion } from './modelos';
+import { BorradorSolicitudService } from '../../services/borrador-solicitud.service';
+import { ErrorCampo, SolicitudAutorizacion } from '../../../../core/api/modelos';
 import {
   CATALOGO,
   REGLAS,
@@ -27,7 +27,7 @@ import {
   validarFechaProgramada,
   validarObservaciones,
   validarValor,
-} from './reglas-solicitud';
+} from '../../../../core/validacion/reglas-solicitud';
 
 type Campo = 'cups' | 'codigo_diagnostico' | 'fecha_programada' | 'valor_estimado' | 'observaciones';
 const ORDEN_CAMPOS: Campo[] = ['cups', 'codigo_diagnostico', 'fecha_programada', 'valor_estimado', 'observaciones'];

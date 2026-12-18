@@ -1,7 +1,7 @@
 import { AbstractControl, ValidationErrors, ValidatorFn } from '@angular/forms';
 
-import reglasJson from '../../../../contrato/reglas-solicitud.json';
-import { TipoServicio } from './modelos';
+import reglasJson from '../../../../../contrato/reglas-solicitud.json';
+import { TipoServicio } from '../api/modelos';
 
 /**
  * Reglas de entrada leídas de contrato/reglas-solicitud.json, el mismo archivo que usa el servidor

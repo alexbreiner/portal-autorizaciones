@@ -3,9 +3,9 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import axe from 'axe-core';
 
-import { HistorialAfiliado } from './modelos';
+import { HistorialAfiliado } from '../../../core/api/modelos';
 import { RadicacionPageComponent } from './radicacion-page.component';
-import { hoyEnBogota, sumarDias } from './reglas-solicitud';
+import { hoyEnBogota, sumarDias } from '../../../core/validacion/reglas-solicitud';
 
 const HISTORIAL: HistorialAfiliado = {
   afiliado: {

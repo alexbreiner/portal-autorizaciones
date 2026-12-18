@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { RadicacionPageComponent } from './radicacion/radicacion-page.component';
+import { RadicacionPageComponent } from './features/radicacion/radicacion-page/radicacion-page.component';
 
 @Component({
   selector: 'app-root',

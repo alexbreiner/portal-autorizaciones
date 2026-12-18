@@ -1,0 +1,17 @@
+{
+  "descripcion": "Reglas de entrada de POST /autorizaciones. Fuente única para el servidor (ValidadorSolicitud) y el cliente (solicitud-validadores.ts). Si cambias algo aquí, corre las pruebas de ambas capas.",
+  "codigoDiagnosticoPatron": "^[A-Z][0-9]{2}(\\.[0-9]{1,2})?$",
+  "valorEstimadoMinimo": 1,
+  "valorEstimadoMaximo": 500000000,
+  "observacionesMaximo": 500,
+  "diasMaximosFechaProgramada": 180,
+  "zonaHoraria": "America/Bogota",
+  "catalogo": [
+    { "cups": "890201", "descripcion": "Consulta de primera vez por medicina especializada", "tipo": "PROGRAMADO" },
+    { "cups": "399501", "descripcion": "Hemodiálisis", "tipo": "PROGRAMADO" },
+    { "cups": "881602", "descripcion": "Ecografía de abdomen total", "tipo": "PROGRAMADO" },
+    { "cups": "551101", "descripcion": "Colecistectomía por laparoscopia", "tipo": "PROGRAMADO" },
+    { "cups": "890701", "descripcion": "Atención inicial de urgencias", "tipo": "URGENCIA" },
+    { "cups": "871121", "descripcion": "Radiografía de tórax en urgencias", "tipo": "URGENCIA" }
+  ]
+}

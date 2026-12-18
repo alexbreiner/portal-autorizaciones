@@ -77,8 +77,8 @@ public class ManejadorErrores {
 
     private static String mensajeFormato(String campo) {
         return switch (campo) {
-            case "fecha_programada" -> "Debe ser una fecha con formato AAAA-MM-DD.";
-            case "valor_estimado" -> "Debe ser un número entero en pesos, sin decimales.";
+            case "fecha_programada" -> "La fecha programada debe tener formato AAAA-MM-DD.";
+            case "valor_estimado" -> "El valor estimado debe ser un número entero en pesos, sin decimales.";
             default -> "El valor no tiene el formato esperado.";
         };
     }

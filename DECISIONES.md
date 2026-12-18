@@ -29,11 +29,23 @@ Inicio: 20:16 · Fin de la Parte 1: 21:00
 ### D-02 Arquitectura por capas organizada por funcionalidad
 - **Tema:** arquitectura
 - **Contexto:** dos endpoints y dos entidades; hay que poder extenderlo sin reescribir.
-- **Alternativas consideradas:** hexagonal completa (puertos y adaptadores: más archivos que lógica para este tamaño); capas técnicas globales (`controllers/`, `services/`: dispersa lo que cambia junto); capas dentro de paquetes por funcionalidad.
-- **Decisión:** paquetes `afiliado`, `autorizacion`, `catalogo`, `comun`; dentro de cada uno, controlador delgado → servicio → repositorio. El dominio (regla) es una función pura sin dependencias de Spring.
-- **Por qué:** separa responsabilidades sin ceremonia y deja la regla aislada y probable.
-- **Consecuencias y trade-offs:** el servicio depende directamente de los repositorios JPA (no hay puertos). Si mañana se cambia la persistencia, el cambio toca el servicio.
-- **Dónde se ve:** `backend/src/main/java/co/saludandina/autorizaciones/`.
+- **Alternativas consideradas:**
+  - **Clean Architecture / hexagonal completa** (capas `domain`, `application`, `infrastructure`; puertos de entrada y salida; adaptadores). Pros: el dominio no depende de Spring ni de JPA, la persistencia se cambia sin tocar los casos de uso y cada caso de uso es explícito. Contras en este contexto: modelos de dominio duplicados de las entidades JPA, mapeadores, interfaces con una sola implementación y unos 10–15 archivos más para 2 endpoints y 2 entidades. Más código de estructura que de lógica, sin un requisito que lo pida (una sola base, una sola entrada HTTP, sin integraciones externas).
+  - **Capas técnicas globales** (`controllers/`, `services/`, `repositories/`). Pros: convencional. Contras: dispersa en varias carpetas lo que cambia junto.
+  - **Capas dentro de paquetes por funcionalidad, con el dominio puro aislado** (elegida).
+- **Decisión:** paquetes `afiliado`, `autorizacion`, `catalogo`, `comun`; dentro de cada uno, controlador delgado → servicio → repositorio. La regla de negocio (`ReglasElegibilidad`) es una función pura sin Spring, sin JPA y sin reloj: es el núcleo que Clean Architecture protegería, y ya está protegido.
+- **Por qué:** aplica la regla de dependencias donde aporta valor (el dominio no conoce la infraestructura) sin pagar la ceremonia de los puertos donde hoy no aporta. Para el tamaño del corte, el riesgo principal era equivocarse en la regla, no cambiar de base de datos.
+- **Consecuencias y trade-offs:** el servicio de aplicación (`AutorizacionService`) depende directamente de los repositorios Spring Data (no hay puertos de salida). Si mañana cambia la persistencia, el cambio toca el servicio, pero no la regla ni sus pruebas.
+- **Cuándo pasaría a Clean Architecture (condiciones de cambio):** si el servicio suma más fuentes o destinos (por ejemplo, consultar el estado del afiliado en el sistema de afiliaciones en lugar de la tabla local, o publicar eventos para auditoría médica), más de una entrada (colas o cargas por lotes además de HTTP) o un cambio de motor de persistencia.
+- **Ruta de migración (sin reescribir):**
+  1. `ReglasElegibilidad`, `Decision` y los enums pasan tal cual a `domain`.
+  2. Se crean los puertos de salida `AfiliadoRepositoryPort` y `AutorizacionRepositoryPort` en `application`, con las operaciones que hoy usa el servicio (`buscarAfiliado`, `buscarPorClave`, `guardar`, `pagina`).
+  3. `AutorizacionService` se divide en los casos de uso `RadicarAutorizacion` y `ConsultarHistorial`, que dependen de los puertos.
+  4. Los repositorios Spring Data y las entidades JPA pasan a `infrastructure.persistence` como adaptadores que implementan los puertos.
+  5. El controlador queda como adaptador de entrada en `infrastructure.web`.
+
+  Las pruebas de la regla no cambian; las de integración siguen validando el contrato HTTP.
+- **Dónde se ve:** `backend/src/main/java/co/saludandina/autorizaciones/`; el núcleo puro en `autorizacion/ReglasElegibilidad.java`.
 
 ### D-03 H2 en memoria (modo PostgreSQL) + Flyway
 - **Tema:** datos
